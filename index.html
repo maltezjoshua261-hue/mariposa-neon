@@ -260,6 +260,27 @@
   .hint.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 
+  .sound-toggle {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    z-index: 10;
+    border: 1px solid rgba(180, 220, 255, .28);
+    border-radius: 999px;
+    padding: 9px 13px;
+    background: rgba(8, 12, 34, .58);
+    color: rgba(225, 240, 255, .88);
+    font: 600 11px/1 system-ui, sans-serif;
+    letter-spacing: .06em;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+  .sound-toggle:focus-visible { outline: 2px solid #b8e7ff; outline-offset: 3px; }
+  @media (max-width: 600px) {
+    .sound-toggle { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+  }
+
   /* Ajustes específicos para teléfonos */
   @media (max-width: 600px) {
     html, body { height: 100%; height: 100dvh; }
@@ -333,6 +354,7 @@
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Silenciar sonido">🔊 Sonido</button>
 
   <main class="overlay">
     <header class="brand-wrap" id="brandWrap">
@@ -361,6 +383,78 @@
   const ctx = canvas.getContext ? canvas.getContext('2d') : null;
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionQuery.matches;
+
+  /* ---------- sonido delicado de aleteo ---------- */
+  const soundToggle = document.getElementById('soundToggle');
+  let audioContext = null;
+  let soundEnabled = true;
+  let flutterTimer = 0;
+
+  function playFlutter() {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    const duration = 0.42;
+    const buffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * duration), audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
+
+    const source = audioContext.createBufferSource();
+    const filter = audioContext.createBiquadFilter();
+    const volume = audioContext.createGain();
+    source.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = 1450;
+    filter.Q.value = 0.7;
+    volume.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    volume.gain.linearRampToValueAtTime(0.018, audioContext.currentTime + 0.055);
+    volume.gain.linearRampToValueAtTime(0.004, audioContext.currentTime + 0.16);
+    volume.gain.linearRampToValueAtTime(0.014, audioContext.currentTime + 0.23);
+    volume.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+    source.connect(filter);
+    filter.connect(volume);
+    volume.connect(audioContext.destination);
+    source.start();
+    source.stop(audioContext.currentTime + duration);
+  }
+
+  function scheduleFlutter() {
+    window.clearTimeout(flutterTimer);
+    if (!soundEnabled || !pageVisible || !audioContext) return;
+    flutterTimer = window.setTimeout(function () {
+      playFlutter();
+      scheduleFlutter();
+    }, 8500 + Math.random() * 5500);
+  }
+
+  async function enableFlutterSound() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      soundEnabled = false;
+      soundToggle.textContent = '🔇 Sin sonido';
+      soundToggle.setAttribute('aria-pressed', 'false');
+      soundToggle.setAttribute('aria-label', 'El navegador no admite sonido');
+      return;
+    }
+    if (!audioContext) audioContext = new AudioContextClass();
+    try {
+      await audioContext.resume();
+      playFlutter();
+      scheduleFlutter();
+    } catch (_) {
+      // El navegador puede requerir otro toque para permitir el audio.
+    }
+  }
+
+  soundToggle.addEventListener('click', function (event) {
+    event.stopPropagation();
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊 Sonido' : '🔇 Silenciado';
+    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+    soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar sonido' : 'Activar sonido');
+    if (soundEnabled) enableFlutterSound();
+    else window.clearTimeout(flutterTimer);
+  });
+
+
 
   // Fallback accesible si el navegador no dispone de Canvas 2D o Path2D.
   if (!ctx || typeof window.Path2D === 'undefined') {
@@ -1235,7 +1329,9 @@
   /* ---------- inicio ---------- */
   let lastRestart = 0;
 
-  function handleTap() {
+  function handleTap(event) {
+    if (event && event.target && event.target.closest('#soundToggle')) return;
+    if (soundEnabled) enableFlutterSound();
     const now = Date.now();
     if (now - lastRestart < 700) return;
     lastRestart = now;
@@ -1256,8 +1352,13 @@
 
   document.addEventListener('visibilitychange', function () {
     pageVisible = !document.hidden;
-    if (pageVisible) startAnimation();
-    else stopAnimation();
+    if (pageVisible) {
+      startAnimation();
+      if (soundEnabled && audioContext) scheduleFlutter();
+    } else {
+      stopAnimation();
+      window.clearTimeout(flutterTimer);
+    }
   });
 
   if (motionQuery.addEventListener) {
