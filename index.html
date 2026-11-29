@@ -384,106 +384,36 @@
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionQuery.matches;
 
-  /* ---------- música ambiental suave original ---------- */
+  /* ---------- pista ambiental integrada, compatible con móviles ---------- */
   const soundToggle = document.getElementById('soundToggle');
-  let audioContext = null;
+  const backgroundAudio = new Audio('data:audio/wav;base64,REPLACE_AUDIO');
+  backgroundAudio.loop = true;
+  backgroundAudio.preload = 'auto';
+  backgroundAudio.volume = 0.72;
   let soundEnabled = false;
-  let musicTimer = 0;
-  let musicMaster = null;
-
-  function playMusicPhrase() {
-    if (!soundEnabled || !pageVisible || !audioContext || audioContext.state !== 'running' || !musicMaster) return;
-    const now = audioContext.currentTime;
-    const phraseLength = 8;
-    const padNotes = [130.81, 196.00, 261.63, 329.63];
-    padNotes.forEach(function (frequency, index) {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(index === 3 ? 0.012 : 0.018, now + 1.4);
-      gain.gain.setValueAtTime(index === 3 ? 0.006 : 0.010, now + 6.6);
-      gain.gain.linearRampToValueAtTime(0.0001, now + 7.8);
-      oscillator.connect(gain);
-      gain.connect(musicMaster);
-      oscillator.start(now);
-      oscillator.stop(now + 7.85);
-    });
-
-    // Melodía lenta y delicada, compuesta para esta animación.
-    const melody = [
-      { at: 0.25, note: 523.25 },
-      { at: 1.35, note: 659.25 },
-      { at: 2.55, note: 783.99 },
-      { at: 3.75, note: 659.25 },
-      { at: 4.85, note: 587.33 },
-      { at: 6.05, note: 659.25 },
-      { at: 7.05, note: 523.25 }
-    ];
-    melody.forEach(function (item) {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const begins = now + item.at;
-      oscillator.type = 'sine';
-      oscillator.frequency.value = item.note;
-      gain.gain.setValueAtTime(0.0001, begins);
-      gain.gain.linearRampToValueAtTime(0.080, begins + 0.16);
-      gain.gain.setValueAtTime(0.080, begins + 0.48);
-      gain.gain.exponentialRampToValueAtTime(0.0001, begins + 1.05);
-      oscillator.connect(gain);
-      gain.connect(musicMaster);
-      oscillator.start(begins);
-      oscillator.stop(begins + 1.08);
-    });
-  }
-
-  function scheduleMusic() {
-    window.clearTimeout(musicTimer);
-    if (!soundEnabled || !pageVisible || !audioContext) return;
-    musicTimer = window.setTimeout(function () {
-      playMusicPhrase();
-      scheduleMusic();
-    }, 8000);
-  }
-
-  async function enableBackgroundMusic() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      soundEnabled = false;
-      updateSoundButton();
-      soundToggle.textContent = '🔇 Audio no disponible';
-      return;
-    }
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-      musicMaster = audioContext.createGain();
-      musicMaster.gain.value = 0.85;
-      musicMaster.connect(audioContext.destination);
-    }
-    try {
-      await audioContext.resume();
-      musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
-      musicMaster.gain.setTargetAtTime(0.85, audioContext.currentTime, 0.18);
-      playMusicPhrase();
-      scheduleMusic();
-    } catch (_) {
-      // El navegador puede requerir una nueva interacción del usuario.
-    }
-  }
-
-  function stopBackgroundMusic() {
-    window.clearTimeout(musicTimer);
-    if (audioContext && musicMaster) {
-      musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
-      musicMaster.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.12);
-    }
-  }
 
   function updateSoundButton() {
     soundToggle.textContent = soundEnabled ? '🎵 Música activada' : '🎵 Activar música';
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
     soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar música' : 'Activar música');
+  }
+
+  function enableBackgroundMusic() {
+    // play() se invoca directamente dentro del gesto del usuario para cumplir
+    // las políticas de reproducción automática de Safari y Chrome móvil.
+    const playback = backgroundAudio.play();
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(function () {
+        soundEnabled = false;
+        updateSoundButton();
+        soundToggle.textContent = '🎵 Toca para activar música';
+      });
+    }
+  }
+
+  function stopBackgroundMusic() {
+    backgroundAudio.pause();
+    backgroundAudio.currentTime = 0;
   }
 
   soundToggle.addEventListener('click', function (event) {
@@ -494,7 +424,6 @@
     else stopBackgroundMusic();
   });
 
-  // La música comienza únicamente después de un toque/clic del usuario.
   // Fallback accesible si el navegador no dispone de Canvas 2D o Path2D.
   if (!ctx || typeof window.Path2D === 'undefined') {
     canvas.hidden = true;
@@ -1397,10 +1326,9 @@
     pageVisible = !document.hidden;
     if (pageVisible) {
       startAnimation();
-      if (soundEnabled && audioContext) { audioContext.resume().then(function () { playMusicPhrase(); scheduleMusic(); }).catch(function () {}); }
     } else {
       stopAnimation();
-      window.clearTimeout(musicTimer);
+      if (soundEnabled) backgroundAudio.pause();
     }
   });
 
