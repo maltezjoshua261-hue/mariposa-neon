@@ -1060,6 +1060,44 @@
     return { cx: cx, cy: cy, open: open, scale: SCALE * depth };
   }
 
+  /* ---------- luz ambiental de la mariposa ---------- */
+  function drawButterflyLight(b, t) {
+    const small = W < 600;
+    const h = Math.min(H * (small ? 0.27 : 0.34), 300);
+    const w = h * 0.62;
+    const marginX = Math.max(14, W * 0.035);
+    const treeX = marginX + w / 2;
+    const treeY = (small ? H * 0.70 : H * 0.82) - h * 0.45;
+    const pulse = 0.78 + 0.22 * Math.sin(t * 1.55);
+    const proximity = Math.max(0.55, 1 - Math.abs(b.cx - treeX) / Math.max(W * 0.9, 1) * 0.35);
+
+    // Un baño de luz azul y violeta se posa suavemente sobre el árbol.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = pulse * proximity;
+    const radius = h * 0.92;
+    const glow = ctx.createRadialGradient(treeX, treeY, h * 0.05, treeX, treeY, radius);
+    glow.addColorStop(0, 'rgba(85,225,255,0.105)');
+    glow.addColorStop(0.42, 'rgba(105,105,255,0.065)');
+    glow.addColorStop(0.76, 'rgba(225,85,255,0.025)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(treeX, treeY, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Reflejo tenue en el suelo, como si la luz alcanzara el entorno.
+    const ground = ctx.createRadialGradient(treeX, treeY + h * 0.48, 0, treeX, treeY + h * 0.48, w * 1.25);
+    ground.addColorStop(0, 'rgba(80,210,255,0.075)');
+    ground.addColorStop(0.65, 'rgba(170,90,255,0.025)');
+    ground.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ground;
+    ctx.beginPath();
+    ctx.ellipse(treeX, treeY + h * 0.48, w * 1.25, h * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   /* ---------- estrellas y polvo ---------- */
   function buildBackground() {
     stars = [];
@@ -1244,6 +1282,7 @@
     drawTree(t);
 
     const b = drawButterfly(t);
+    drawButterflyLight(b, t);
     drawGarland(t);
 
     // chispas desde las puntas de las alas
