@@ -501,11 +501,15 @@
   const lowerSpots = [[-104, 82, 8], [-82, 112, 4.5]];
 
   /* ---------- alas ---------- */
-  function drawSide(sign, open, alpha) {
+  function drawSide(sign, open, alpha, t) {
     ctx.save();
     ctx.scale(sign, 1);
 
-    const sx = 0.28 + 0.72 * open;
+    // Las alas giran suavemente además de abrirse y cerrarse,
+    // creando un aleteo más orgánico y menos mecánico.
+    const flap = 1 - open;
+    ctx.rotate(sign * (0.025 + flap * 0.105));
+    const sx = 0.34 + 0.66 * open;
     ctx.scale(sx, 1);
     ctx.globalAlpha = alpha;
 
@@ -592,6 +596,28 @@
       ctx.fillStyle = sp;
       ctx.beginPath();
       ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Destellos pequeños que recorren las alas al ritmo del aleteo.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glints = [
+      [-148, -92, 2.8, 0.0],
+      [-112, -38, 2.0, 1.7],
+      [-116, 92, 2.5, 3.1],
+      [-78, 124, 1.8, 4.4]
+    ];
+    for (let i = 0; i < glints.length; i++) {
+      const g = glints[i];
+      const shimmer = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 3.2 + g[3]));
+      ctx.globalAlpha = shimmer * (0.55 + open * 0.45);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = i < 2 ? '#8df7ff' : '#ff9bea';
+      ctx.shadowBlur = 9 + shimmer * 8;
+      ctx.beginPath();
+      ctx.arc(g[0], g[1], g[2] * (0.75 + shimmer * 0.35), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -945,10 +971,17 @@
 
   /* ---------- mariposa completa ---------- */
   function drawButterfly(t) {
-    const open = Math.pow(0.5 + 0.5 * Math.cos(t * 8.6), 0.62);
-    const cx = W / 2 + Math.sin(t * 0.55) * Math.min(W * 0.045, 54);
-    const cy = H * 0.47 + Math.sin(t * 1.15) * 13;
-    const tilt = Math.sin(t * 0.55) * 0.05;
+    // Aleteo fluido, con una ligera pausa natural al extender las alas.
+    const wingPhase = 0.5 + 0.5 * Math.cos(t * 8.2);
+    const open = Math.pow(wingPhase, 0.72);
+
+    // Vuelo suave en forma de ocho, con balanceo y profundidad sutil.
+    const cx = W / 2
+      + Math.sin(t * 0.42) * Math.min(W * 0.055, 65)
+      + Math.sin(t * 0.84) * Math.min(W * 0.012, 12);
+    const cy = H * 0.465 + Math.sin(t * 0.88) * 14 + Math.cos(t * 0.38) * 5;
+    const tilt = Math.sin(t * 0.42) * 0.072;
+    const depth = 1 + Math.sin(t * 1.05 + 0.6) * 0.022;
 
     // aura
     ctx.save();
@@ -967,15 +1000,33 @@
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(tilt);
-    ctx.scale(SCALE, SCALE);
+    ctx.scale(SCALE * depth, SCALE * depth);
 
-    drawSide(1, open, 0.78);   // ala lejana
-    drawSide(-1, open, 1);     // ala cercana
+    drawSide(1, open, 0.78, t);   // ala lejana
+    drawSide(-1, open, 1, t);     // ala cercana
     drawBody(t);
+
+    // Dos pequeñas luces orbitan cerca del cuerpo como polvo mágico.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 2; i++) {
+      const a = t * 1.15 + i * Math.PI;
+      const ox = Math.cos(a) * 31;
+      const oy = Math.sin(a * 1.25) * 48;
+      const glow = 0.55 + 0.45 * Math.sin(t * 3 + i * 2);
+      ctx.globalAlpha = glow;
+      ctx.fillStyle = i === 0 ? '#bafaff' : '#ffd5fb';
+      ctx.shadowColor = i === 0 ? '#00e5ff' : '#ff3cd2';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 1.8 + glow, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
     ctx.restore();
 
-    return { cx: cx, cy: cy, open: open, scale: SCALE };
+    return { cx: cx, cy: cy, open: open, scale: SCALE * depth };
   }
 
   /* ---------- estrellas y polvo ---------- */
