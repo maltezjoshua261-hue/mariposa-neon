@@ -354,7 +354,7 @@
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar sonido">🔇 Activar sonido</button>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar música">🎵 Activar música</button>
 
   <main class="overlay">
     <header class="brand-wrap" id="brandWrap">
@@ -384,88 +384,117 @@
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => motionQuery.matches;
 
-  /* ---------- sonido delicado de aleteo ---------- */
+  /* ---------- música ambiental suave original ---------- */
   const soundToggle = document.getElementById('soundToggle');
   let audioContext = null;
   let soundEnabled = false;
-  let flutterTimer = 0;
+  let musicTimer = 0;
+  let musicMaster = null;
 
-  function playFlutter() {
-    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+  function playMusicPhrase() {
+    if (!soundEnabled || !pageVisible || !audioContext || audioContext.state !== 'running' || !musicMaster) return;
     const now = audioContext.currentTime;
-    const duration = 1.05;
-    const buffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * duration), audioContext.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / audioContext.sampleRate;
-      const flutter = 0.45 + 0.55 * Math.sin(2 * Math.PI * 7 * t);
-      data[i] = (Math.random() * 2 - 1) * flutter;
-    }
+    const phraseLength = 8;
+    const padNotes = [130.81, 196.00, 261.63, 329.63];
+    padNotes.forEach(function (frequency, index) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(index === 3 ? 0.006 : 0.010, now + 1.4);
+      gain.gain.setValueAtTime(index === 3 ? 0.006 : 0.010, now + 6.6);
+      gain.gain.linearRampToValueAtTime(0.0001, now + 7.8);
+      oscillator.connect(gain);
+      gain.connect(musicMaster);
+      oscillator.start(now);
+      oscillator.stop(now + 7.85);
+    });
 
-    const source = audioContext.createBufferSource();
-    const filter = audioContext.createBiquadFilter();
-    const volume = audioContext.createGain();
-    source.buffer = buffer;
-    filter.type = 'bandpass';
-    filter.frequency.value = 1750;
-    filter.Q.value = 0.8;
-    volume.gain.setValueAtTime(0.0001, now);
-    volume.gain.linearRampToValueAtTime(0.42, now + 0.10);
-    volume.gain.setValueAtTime(0.30, now + 0.30);
-    volume.gain.linearRampToValueAtTime(0.0001, now + duration);
-    source.connect(filter);
-    filter.connect(volume);
-    volume.connect(audioContext.destination);
-    source.start(now);
-    source.stop(now + duration);
+    // Melodía lenta y delicada, compuesta para esta animación.
+    const melody = [
+      { at: 0.25, note: 523.25 },
+      { at: 1.35, note: 659.25 },
+      { at: 2.55, note: 783.99 },
+      { at: 3.75, note: 659.25 },
+      { at: 4.85, note: 587.33 },
+      { at: 6.05, note: 659.25 },
+      { at: 7.05, note: 523.25 }
+    ];
+    melody.forEach(function (item) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const begins = now + item.at;
+      oscillator.type = 'sine';
+      oscillator.frequency.value = item.note;
+      gain.gain.setValueAtTime(0.0001, begins);
+      gain.gain.linearRampToValueAtTime(0.035, begins + 0.16);
+      gain.gain.setValueAtTime(0.035, begins + 0.48);
+      gain.gain.exponentialRampToValueAtTime(0.0001, begins + 1.05);
+      oscillator.connect(gain);
+      gain.connect(musicMaster);
+      oscillator.start(begins);
+      oscillator.stop(begins + 1.08);
+    });
   }
 
-  function scheduleFlutter() {
-    window.clearTimeout(flutterTimer);
+  function scheduleMusic() {
+    window.clearTimeout(musicTimer);
     if (!soundEnabled || !pageVisible || !audioContext) return;
-    flutterTimer = window.setTimeout(function () {
-      playFlutter();
-      scheduleFlutter();
-    }, 5000 + Math.random() * 3500);
+    musicTimer = window.setTimeout(function () {
+      playMusicPhrase();
+      scheduleMusic();
+    }, 8000);
   }
 
-  async function enableFlutterSound() {
+  async function enableBackgroundMusic() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
       soundEnabled = false;
-      soundToggle.textContent = '🔇 Sin sonido';
-      soundToggle.setAttribute('aria-pressed', 'false');
-      soundToggle.setAttribute('aria-label', 'El navegador no admite sonido');
+      updateSoundButton();
+      soundToggle.textContent = '🔇 Audio no disponible';
       return;
     }
-    if (!audioContext) audioContext = new AudioContextClass();
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+      musicMaster = audioContext.createGain();
+      musicMaster.gain.value = 0.62;
+      musicMaster.connect(audioContext.destination);
+    }
     try {
       await audioContext.resume();
-      playFlutter();
-      scheduleFlutter();
+      musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
+      musicMaster.gain.setTargetAtTime(0.62, audioContext.currentTime, 0.18);
+      playMusicPhrase();
+      scheduleMusic();
     } catch (_) {
-      // El navegador puede requerir otro toque para permitir el audio.
+      // El navegador puede requerir una nueva interacción del usuario.
+    }
+  }
+
+  function stopBackgroundMusic() {
+    window.clearTimeout(musicTimer);
+    if (audioContext && musicMaster) {
+      musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
+      musicMaster.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.12);
     }
   }
 
   function updateSoundButton() {
-    soundToggle.textContent = soundEnabled ? '🔊 Sonido activado' : '🔇 Activar sonido';
+    soundToggle.textContent = soundEnabled ? '🎵 Música activada' : '🎵 Activar música';
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-    soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar sonido' : 'Activar sonido');
+    soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar música' : 'Activar música');
   }
 
   soundToggle.addEventListener('click', function (event) {
     event.stopPropagation();
     soundEnabled = !soundEnabled;
     updateSoundButton();
-    if (soundEnabled) enableFlutterSound();
-    else window.clearTimeout(flutterTimer);
+    if (soundEnabled) enableBackgroundMusic();
+    else stopBackgroundMusic();
   });
 
-  // El sonido se activa desde handleTap o desde el botón, siempre por interacción del usuario.
-
-
-
+  // La música comienza únicamente después de un toque/clic del usuario.
   // Fallback accesible si el navegador no dispone de Canvas 2D o Path2D.
   if (!ctx || typeof window.Path2D === 'undefined') {
     canvas.hidden = true;
@@ -1344,7 +1373,7 @@
     if (!soundEnabled) {
       soundEnabled = true;
       updateSoundButton();
-      enableFlutterSound();
+      enableBackgroundMusic();
     }
     const now = Date.now();
     if (now - lastRestart < 700) return;
@@ -1368,10 +1397,10 @@
     pageVisible = !document.hidden;
     if (pageVisible) {
       startAnimation();
-      if (soundEnabled && audioContext) scheduleFlutter();
+      if (soundEnabled && audioContext) { audioContext.resume().then(function () { playMusicPhrase(); scheduleMusic(); }).catch(function () {}); }
     } else {
       stopAnimation();
-      window.clearTimeout(flutterTimer);
+      window.clearTimeout(musicTimer);
     }
   });
 
