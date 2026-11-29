@@ -393,22 +393,25 @@
   function playFlutter() {
     if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
     const now = audioContext.currentTime;
-    const duration = 0.72;
+    const duration = 1.05;
     const buffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * duration), audioContext.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.9;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / audioContext.sampleRate;
+      const flutter = 0.45 + 0.55 * Math.sin(2 * Math.PI * 7 * t);
+      data[i] = (Math.random() * 2 - 1) * flutter;
+    }
 
     const source = audioContext.createBufferSource();
     const filter = audioContext.createBiquadFilter();
     const volume = audioContext.createGain();
     source.buffer = buffer;
-    filter.type = 'lowpass';
-    filter.frequency.value = 900;
-    filter.Q.value = 0.7;
+    filter.type = 'bandpass';
+    filter.frequency.value = 1750;
+    filter.Q.value = 0.8;
     volume.gain.setValueAtTime(0.0001, now);
-    volume.gain.linearRampToValueAtTime(0.20, now + 0.08);
-    volume.gain.linearRampToValueAtTime(0.015, now + 0.20);
-    volume.gain.linearRampToValueAtTime(0.17, now + 0.31);
+    volume.gain.linearRampToValueAtTime(0.42, now + 0.10);
+    volume.gain.setValueAtTime(0.30, now + 0.30);
     volume.gain.linearRampToValueAtTime(0.0001, now + duration);
     source.connect(filter);
     filter.connect(volume);
@@ -459,14 +462,7 @@
     else window.clearTimeout(flutterTimer);
   });
 
-  // Activa el audio con el primer toque/clic en cualquier parte de la escena.
-  document.addEventListener('pointerdown', function (event) {
-    if (event.target.closest && event.target.closest('#soundToggle')) return;
-    if (soundEnabled) return;
-    soundEnabled = true;
-    updateSoundButton();
-    enableFlutterSound();
-  }, { once: true });
+  // El sonido se activa desde handleTap o desde el botón, siempre por interacción del usuario.
 
 
 
@@ -1347,11 +1343,9 @@
     if (event && event.target && event.target.closest('#soundToggle')) return;
     if (!soundEnabled) {
       soundEnabled = true;
-      soundToggle.textContent = '🔊 Sonido activado';
-      soundToggle.setAttribute('aria-pressed', 'true');
-      soundToggle.setAttribute('aria-label', 'Silenciar sonido');
+      updateSoundButton();
+      enableFlutterSound();
     }
-    if (soundEnabled) enableFlutterSound();
     const now = Date.now();
     if (now - lastRestart < 700) return;
     lastRestart = now;
