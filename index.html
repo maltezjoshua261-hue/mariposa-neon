@@ -392,28 +392,29 @@
 
   function playFlutter() {
     if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
-    const duration = 0.42;
+    const now = audioContext.currentTime;
+    const duration = 0.72;
     const buffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * duration), audioContext.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.9;
 
     const source = audioContext.createBufferSource();
     const filter = audioContext.createBiquadFilter();
     const volume = audioContext.createGain();
     source.buffer = buffer;
-    filter.type = 'bandpass';
-    filter.frequency.value = 1050;
-    filter.Q.value = 0.55;
-    volume.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    volume.gain.linearRampToValueAtTime(0.065, audioContext.currentTime + 0.055);
-    volume.gain.linearRampToValueAtTime(0.014, audioContext.currentTime + 0.16);
-    volume.gain.linearRampToValueAtTime(0.045, audioContext.currentTime + 0.23);
-    volume.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+    filter.type = 'lowpass';
+    filter.frequency.value = 900;
+    filter.Q.value = 0.7;
+    volume.gain.setValueAtTime(0.0001, now);
+    volume.gain.linearRampToValueAtTime(0.20, now + 0.08);
+    volume.gain.linearRampToValueAtTime(0.015, now + 0.20);
+    volume.gain.linearRampToValueAtTime(0.17, now + 0.31);
+    volume.gain.linearRampToValueAtTime(0.0001, now + duration);
     source.connect(filter);
     filter.connect(volume);
     volume.connect(audioContext.destination);
-    source.start();
-    source.stop(audioContext.currentTime + duration);
+    source.start(now);
+    source.stop(now + duration);
   }
 
   function scheduleFlutter() {
@@ -444,15 +445,28 @@
     }
   }
 
-  soundToggle.addEventListener('click', function (event) {
-    event.stopPropagation();
-    soundEnabled = !soundEnabled;
+  function updateSoundButton() {
     soundToggle.textContent = soundEnabled ? '🔊 Sonido activado' : '🔇 Activar sonido';
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
     soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar sonido' : 'Activar sonido');
+  }
+
+  soundToggle.addEventListener('click', function (event) {
+    event.stopPropagation();
+    soundEnabled = !soundEnabled;
+    updateSoundButton();
     if (soundEnabled) enableFlutterSound();
     else window.clearTimeout(flutterTimer);
   });
+
+  // Activa el audio con el primer toque/clic en cualquier parte de la escena.
+  document.addEventListener('pointerdown', function (event) {
+    if (event.target.closest && event.target.closest('#soundToggle')) return;
+    if (soundEnabled) return;
+    soundEnabled = true;
+    updateSoundButton();
+    enableFlutterSound();
+  }, { once: true });
 
 
 
