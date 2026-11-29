@@ -354,7 +354,7 @@
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Silenciar sonido">🔊 Sonido</button>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar sonido">🔇 Activar sonido</button>
 
   <main class="overlay">
     <header class="brand-wrap" id="brandWrap">
@@ -387,7 +387,7 @@
   /* ---------- sonido delicado de aleteo ---------- */
   const soundToggle = document.getElementById('soundToggle');
   let audioContext = null;
-  let soundEnabled = true;
+  let soundEnabled = false;
   let flutterTimer = 0;
 
   function playFlutter() {
@@ -402,12 +402,12 @@
     const volume = audioContext.createGain();
     source.buffer = buffer;
     filter.type = 'bandpass';
-    filter.frequency.value = 1450;
-    filter.Q.value = 0.7;
+    filter.frequency.value = 1050;
+    filter.Q.value = 0.55;
     volume.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    volume.gain.linearRampToValueAtTime(0.018, audioContext.currentTime + 0.055);
-    volume.gain.linearRampToValueAtTime(0.004, audioContext.currentTime + 0.16);
-    volume.gain.linearRampToValueAtTime(0.014, audioContext.currentTime + 0.23);
+    volume.gain.linearRampToValueAtTime(0.065, audioContext.currentTime + 0.055);
+    volume.gain.linearRampToValueAtTime(0.014, audioContext.currentTime + 0.16);
+    volume.gain.linearRampToValueAtTime(0.045, audioContext.currentTime + 0.23);
     volume.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
     source.connect(filter);
     filter.connect(volume);
@@ -422,7 +422,7 @@
     flutterTimer = window.setTimeout(function () {
       playFlutter();
       scheduleFlutter();
-    }, 8500 + Math.random() * 5500);
+    }, 5000 + Math.random() * 3500);
   }
 
   async function enableFlutterSound() {
@@ -447,7 +447,7 @@
   soundToggle.addEventListener('click', function (event) {
     event.stopPropagation();
     soundEnabled = !soundEnabled;
-    soundToggle.textContent = soundEnabled ? '🔊 Sonido' : '🔇 Silenciado';
+    soundToggle.textContent = soundEnabled ? '🔊 Sonido activado' : '🔇 Activar sonido';
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
     soundToggle.setAttribute('aria-label', soundEnabled ? 'Silenciar sonido' : 'Activar sonido');
     if (soundEnabled) enableFlutterSound();
@@ -1331,6 +1331,12 @@
 
   function handleTap(event) {
     if (event && event.target && event.target.closest('#soundToggle')) return;
+    if (!soundEnabled) {
+      soundEnabled = true;
+      soundToggle.textContent = '🔊 Sonido activado';
+      soundToggle.setAttribute('aria-pressed', 'true');
+      soundToggle.setAttribute('aria-label', 'Silenciar sonido');
+    }
     if (soundEnabled) enableFlutterSound();
     const now = Date.now();
     if (now - lastRestart < 700) return;
