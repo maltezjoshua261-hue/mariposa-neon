@@ -1273,6 +1273,53 @@
     ctx.restore();
   }
 
+  /* ---------- profundidad ambiental del escenario ---------- */
+  function drawAmbientDepth(t) {
+    const small = W < 600;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    // Velos de luz muy tenues en distintos planos del fondo.
+    const beams = [
+      { x: W * 0.16, width: small ? W * 0.20 : W * 0.13, color: 'rgba(70,190,255,0.035)', phase: 0.2 },
+      { x: W * 0.82, width: small ? W * 0.22 : W * 0.15, color: 'rgba(220,95,255,0.030)', phase: 2.4 }
+    ];
+    for (let i = 0; i < beams.length; i++) {
+      const beam = beams[i];
+      const drift = Math.sin(t * 0.22 + beam.phase) * (small ? 5 : 12);
+      const gradient = ctx.createLinearGradient(beam.x + drift, 0, beam.x + drift + beam.width, H);
+      gradient.addColorStop(0, 'rgba(0,0,0,0)');
+      gradient.addColorStop(0.48, beam.color);
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.72 + 0.12 * Math.sin(t * 0.7 + beam.phase);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(beam.x - beam.width, 0, beam.width * 2, H);
+    }
+
+    // Puntos desenfocados lejanos: aportan escala sin competir con la mariposa.
+    const motes = [
+      [0.12, 0.30, 3.0, 0.0], [0.88, 0.24, 2.4, 1.7],
+      [0.76, 0.67, 2.8, 3.1], [0.20, 0.76, 2.1, 4.2]
+    ];
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.8 + m[3]));
+      const x = W * m[0] + Math.sin(t * 0.18 + m[3]) * (small ? 3 : 7);
+      const y = H * m[1] + Math.cos(t * 0.2 + m[3]) * 5;
+      const radius = m[2] * (small ? 1.4 : 2.2);
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 4);
+      glow.addColorStop(0, i % 2 ? 'rgba(255,190,245,0.12)' : 'rgba(160,235,255,0.13)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = pulse * 0.65;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   /* ---------- partículas ---------- */
   function spawnSpark(x, y, opts) {
     opts = opts || {};
@@ -1364,6 +1411,7 @@
 
     ctx.clearRect(0, 0, W, H);
     drawBackground(t, dt);
+    drawAmbientDepth(t);
     drawTree(t);
 
     const b = drawButterfly(t);
