@@ -402,7 +402,7 @@
       oscillator.type = 'sine';
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(index === 3 ? 0.006 : 0.010, now + 1.4);
+      gain.gain.linearRampToValueAtTime(index === 3 ? 0.012 : 0.018, now + 1.4);
       gain.gain.setValueAtTime(index === 3 ? 0.006 : 0.010, now + 6.6);
       gain.gain.linearRampToValueAtTime(0.0001, now + 7.8);
       oscillator.connect(gain);
@@ -428,8 +428,8 @@
       oscillator.type = 'sine';
       oscillator.frequency.value = item.note;
       gain.gain.setValueAtTime(0.0001, begins);
-      gain.gain.linearRampToValueAtTime(0.035, begins + 0.16);
-      gain.gain.setValueAtTime(0.035, begins + 0.48);
+      gain.gain.linearRampToValueAtTime(0.080, begins + 0.16);
+      gain.gain.setValueAtTime(0.080, begins + 0.48);
       gain.gain.exponentialRampToValueAtTime(0.0001, begins + 1.05);
       oscillator.connect(gain);
       gain.connect(musicMaster);
@@ -458,13 +458,13 @@
     if (!audioContext) {
       audioContext = new AudioContextClass();
       musicMaster = audioContext.createGain();
-      musicMaster.gain.value = 0.62;
+      musicMaster.gain.value = 0.85;
       musicMaster.connect(audioContext.destination);
     }
     try {
       await audioContext.resume();
       musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
-      musicMaster.gain.setTargetAtTime(0.62, audioContext.currentTime, 0.18);
+      musicMaster.gain.setTargetAtTime(0.85, audioContext.currentTime, 0.18);
       playMusicPhrase();
       scheduleMusic();
     } catch (_) {
