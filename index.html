@@ -508,8 +508,9 @@
     // Las alas giran suavemente además de abrirse y cerrarse,
     // creando un aleteo más orgánico y menos mecánico.
     const flap = 1 - open;
-    ctx.rotate(sign * (0.025 + flap * 0.105));
-    const sx = 0.34 + 0.66 * open;
+    const feather = Math.sin(t * 2.15 + sign * 0.72) * 0.012;
+    ctx.rotate(sign * (0.018 + flap * 0.12 + feather));
+    const sx = 0.30 + 0.70 * open;
     ctx.scale(sx, 1);
     ctx.globalAlpha = alpha;
 
@@ -972,16 +973,16 @@
   /* ---------- mariposa completa ---------- */
   function drawButterfly(t) {
     // Aleteo fluido, con una ligera pausa natural al extender las alas.
-    const wingPhase = 0.5 + 0.5 * Math.cos(t * 8.2);
+    const wingPhase = 0.5 + 0.5 * Math.cos(t * 8.2 + Math.sin(t * 1.1) * 0.18);
     const open = Math.pow(wingPhase, 0.72);
 
-    // Vuelo suave en forma de ocho, con balanceo y profundidad sutil.
+    // Trayectoria orgánica en forma de ocho, con flotación y giro muy sutil.
     const cx = W / 2
-      + Math.sin(t * 0.42) * Math.min(W * 0.055, 65)
-      + Math.sin(t * 0.84) * Math.min(W * 0.012, 12);
-    const cy = H * 0.465 + Math.sin(t * 0.88) * 14 + Math.cos(t * 0.38) * 5;
-    const tilt = Math.sin(t * 0.42) * 0.072;
-    const depth = 1 + Math.sin(t * 1.05 + 0.6) * 0.022;
+      + Math.sin(t * 0.52) * Math.min(W * 0.055, 65)
+      + Math.sin(t * 1.04 + 0.35) * Math.min(W * 0.014, 15);
+    const cy = H * 0.465 + Math.sin(t * 0.95) * 18 + Math.cos(t * 0.48) * 8;
+    const tilt = Math.sin(t * 0.52) * 0.082 + Math.cos(t * 0.95) * 0.018;
+    const depth = 1 + Math.sin(t * 1.25 + 0.6) * 0.028;
 
     // aura
     ctx.save();
