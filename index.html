@@ -537,6 +537,21 @@
     ctx.fill(upperWing);
     ctx.shadowBlur = 0;
 
+    // Reflejo iridiscente que se desplaza por el ala superior.
+    ctx.save();
+    ctx.clip(upperWing);
+    ctx.globalCompositeOperation = 'screen';
+    const upperSweep = -185 + (0.5 + 0.5 * Math.sin(t * 0.72 + sign * 0.55)) * 190;
+    const upperGloss = ctx.createLinearGradient(upperSweep - 42, -150, upperSweep + 42, 18);
+    upperGloss.addColorStop(0, 'rgba(255,255,255,0)');
+    upperGloss.addColorStop(0.42, 'rgba(195,255,255,0.025)');
+    upperGloss.addColorStop(0.5, 'rgba(235,255,255,0.24)');
+    upperGloss.addColorStop(0.58, 'rgba(120,245,255,0.07)');
+    upperGloss.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = upperGloss;
+    ctx.fillRect(-240, -170, 270, 210);
+    ctx.restore();
+
     ctx.lineWidth = 2.4;
     ctx.strokeStyle = 'rgba(185, 250, 255, 0.95)';
     ctx.shadowColor = 'rgba(0, 220, 255, 1)';
@@ -574,6 +589,21 @@
     ctx.shadowBlur = 24;
     ctx.fill(lowerWing);
     ctx.shadowBlur = 0;
+
+    // Segundo reflejo, más cálido, para dar volumen al ala inferior.
+    ctx.save();
+    ctx.clip(lowerWing);
+    ctx.globalCompositeOperation = 'screen';
+    const lowerSweep = -150 + (0.5 + 0.5 * Math.sin(t * 0.66 + sign * 1.1 + 1.4)) * 145;
+    const lowerGloss = ctx.createLinearGradient(lowerSweep - 34, 12, lowerSweep + 34, 154);
+    lowerGloss.addColorStop(0, 'rgba(255,255,255,0)');
+    lowerGloss.addColorStop(0.48, 'rgba(255,225,255,0.04)');
+    lowerGloss.addColorStop(0.54, 'rgba(255,245,255,0.20)');
+    lowerGloss.addColorStop(0.62, 'rgba(255,160,240,0.06)');
+    lowerGloss.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = lowerGloss;
+    ctx.fillRect(-190, 0, 220, 170);
+    ctx.restore();
 
     ctx.lineWidth = 2.2;
     ctx.strokeStyle = 'rgba(255, 190, 250, 0.92)';
