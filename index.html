@@ -1099,6 +1099,25 @@
     const tilt = Math.sin(t * 0.52) * 0.082 + Math.cos(t * 0.95) * 0.018;
     const depth = 1 + Math.sin(t * 1.25 + 0.6) * 0.028;
 
+    // Halo ambiental móvil: la mariposa deja una estela de luz muy tenue.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const flightPulse = 0.72 + 0.28 * Math.sin(t * 1.35);
+    const driftX = -Math.cos(t * 0.52) * 24 * SCALE;
+    const driftY = 16 * SCALE + Math.sin(t * 0.95) * 7 * SCALE;
+    const trailX = cx + driftX;
+    const trailY = cy + driftY;
+    const trailRadius = 245 * SCALE;
+    const trail = ctx.createRadialGradient(trailX, trailY, 8 * SCALE, trailX, trailY, trailRadius);
+    trail.addColorStop(0, 'rgba(45,210,255,' + (0.075 * flightPulse).toFixed(3) + ')');
+    trail.addColorStop(0.48, 'rgba(120,90,255,' + (0.038 * flightPulse).toFixed(3) + ')');
+    trail.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.ellipse(trailX, trailY, trailRadius * 1.18, trailRadius * 0.78, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     // aura
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
