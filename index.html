@@ -1085,6 +1085,115 @@
     }
   }
 
+  /* ---------- Santa Claus animado ---------- */
+  function drawSanta(t) {
+    const small = W < 600;
+    const s = Math.max(0.62, Math.min(1.05, W / 900, H / 720));
+    const x = W * (small ? 0.82 : 0.84);
+    const y = H * (small ? 0.69 : 0.70) + Math.sin(t * 1.35) * 5 * s;
+    const wave = Math.sin(t * 3.2) * 0.16;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    // Resplandor cálido para integrarlo con la escena navideña.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, 82);
+    halo.addColorStop(0, 'rgba(255,90,110,0.16)');
+    halo.addColorStop(0.58, 'rgba(255,185,95,0.07)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Brazos y guantes: el brazo derecho saluda suavemente.
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 13;
+    ctx.strokeStyle = '#b91635';
+    ctx.beginPath(); ctx.moveTo(25, 4); ctx.lineTo(43, -8); ctx.stroke();
+    ctx.strokeStyle = '#fff2e8';
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(34, -3); ctx.lineTo(48, -13); ctx.stroke();
+    ctx.save();
+    ctx.translate(48, -13);
+    ctx.rotate(wave);
+    ctx.fillStyle = '#f7d7c2';
+    ctx.shadowColor = 'rgba(255,220,190,0.8)'; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(0, -5, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#b91635'; ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.moveTo(-24, 7); ctx.lineTo(-40, 19); ctx.stroke();
+    ctx.strokeStyle = '#fff2e8'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-34, 14); ctx.lineTo(-44, 22); ctx.stroke();
+    ctx.restore();
+
+    // Cuerpo del traje.
+    ctx.save();
+    ctx.fillStyle = '#c91f3d';
+    ctx.shadowColor = 'rgba(255,55,85,0.65)'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.moveTo(-27, -5); ctx.quadraticCurveTo(-34, 5, -31, 34);
+    ctx.quadraticCurveTo(0, 48, 31, 34); ctx.quadraticCurveTo(34, 5, 27, -5);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff0e8';
+    ctx.fillRect(-31, 28, 62, 9);
+    ctx.fillStyle = '#f7d9c8';
+    ctx.fillRect(-27, 37, 12, 16); ctx.fillRect(15, 37, 12, 16);
+    ctx.fillStyle = '#202536';
+    ctx.fillRect(-30, 49, 18, 6); ctx.fillRect(12, 49, 18, 6);
+    ctx.fillStyle = '#f5c75e';
+    ctx.fillRect(-7, 5, 14, 13);
+    ctx.fillStyle = '#fff0e8';
+    ctx.beginPath(); ctx.arc(0, 22, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Cara, mejillas y barba blanca.
+    ctx.save();
+    ctx.fillStyle = '#f2c5a7';
+    ctx.beginPath(); ctx.arc(0, -19, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(245,105,105,0.48)';
+    ctx.beginPath(); ctx.arc(-13, -16, 5, 0, Math.PI * 2); ctx.arc(13, -16, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#34232a';
+    ctx.beginPath(); ctx.arc(-8, -23, 2.1, 0, Math.PI * 2); ctx.arc(8, -23, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8b3b3d'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, -15, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.fillStyle = '#fffaf4';
+    ctx.beginPath(); ctx.moveTo(-19, -9); ctx.quadraticCurveTo(-28, 8, -10, 12);
+    ctx.quadraticCurveTo(0, 19, 10, 12); ctx.quadraticCurveTo(28, 8, 19, -9);
+    ctx.quadraticCurveTo(12, -2, 0, -5); ctx.quadraticCurveTo(-12, -2, -19, -9); ctx.fill();
+    ctx.fillStyle = '#fffaf4';
+    ctx.beginPath(); ctx.arc(0, -7, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Gorro rojo con borde y pompón.
+    ctx.save();
+    ctx.fillStyle = '#d51e3e';
+    ctx.beginPath(); ctx.moveTo(-20, -34); ctx.quadraticCurveTo(-10, -67, 19, -57);
+    ctx.quadraticCurveTo(13, -46, 20, -35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fffaf4';
+    ctx.beginPath(); ctx.ellipse(0, -34, 23, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(19, -57, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Pequeños destellos dorados alrededor de Santa.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.65 + i * Math.PI * 2 / 3;
+      const px = Math.cos(a) * 53;
+      const py = Math.sin(a) * 42 - 4;
+      ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 2.4 + i);
+      ctx.fillStyle = '#ffe8a5';
+      ctx.shadowColor = '#ffd36e'; ctx.shadowBlur = 9;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
   /* ---------- mariposa completa ---------- */
   function drawButterfly(t) {
     // Aleteo fluido, con una ligera pausa natural al extender las alas.
@@ -1432,6 +1541,7 @@
     drawBackground(t, dt);
     drawAmbientDepth(t);
     drawTree(t);
+    drawSanta(t);
 
     const b = drawButterfly(t);
     drawButterflyLight(b, t);
