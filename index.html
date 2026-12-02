@@ -348,6 +348,67 @@
   .hint.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 
+  .school-message-panel {
+    position: absolute;
+    inset: 50% 0 auto;
+    z-index: 4;
+    width: min(900px, 96%);
+    margin: 0 auto;
+    padding: 22px 20px;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-45%) scale(.9);
+  }
+  .school-message-panel.show {
+    opacity: 1;
+    visibility: visible;
+    animation: schoolMessageEntrance 1.4s cubic-bezier(.16,1,.3,1) both;
+  }
+  .school-message-kicker {
+    display: block;
+    margin-bottom: 15px;
+    color: #ffe7a0;
+    font-size: clamp(.78rem, 2.5vw, 1.08rem);
+    font-weight: 900;
+    letter-spacing: .2em;
+    text-shadow: 0 0 13px rgba(255,205,105,.9);
+  }
+  .school-message-title {
+    margin: 0 0 18px;
+    color: #fff4cf;
+    font-size: clamp(1.55rem, 5.2vw, 3rem);
+    line-height: 1.12;
+    font-weight: 950;
+    letter-spacing: .035em;
+    text-shadow: 0 0 12px rgba(255,211,110,.8), 0 0 28px rgba(255,160,60,.5);
+  }
+  .school-message-copy {
+    max-width: 780px;
+    margin: 0 auto;
+    color: #fffaf0;
+    font-size: clamp(1rem, 3.1vw, 1.48rem);
+    line-height: 1.65;
+    font-weight: 600;
+    text-wrap: balance;
+    text-shadow: 0 2px 10px rgba(0,0,0,.7), 0 0 15px rgba(255,220,160,.25);
+  }
+  .school-message-signature {
+    display: block;
+    margin-top: 18px;
+    color: #ffd978;
+    font-size: clamp(.88rem, 2.7vw, 1.2rem);
+    font-weight: 850;
+    letter-spacing: .08em;
+    text-shadow: 0 0 12px rgba(255,193,75,.75);
+  }
+  @keyframes schoolMessageEntrance {
+    0% { opacity: 0; transform: translateY(-35%) scale(.82); filter: blur(12px); }
+    75% { opacity: 1; transform: translateY(-45%) scale(1.025); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(-45%) scale(1); filter: blur(0); }
+  }
+
   .generation-panel {
     position: absolute;
     inset: 50% 0 auto;
@@ -572,6 +633,11 @@
     }
     .msg-wrap { min-height: clamp(135px, 22vh, 190px); }
     .generation-panel { padding: 12px 5px; }
+    .school-message-panel { padding: 14px 9px; }
+    .school-message-kicker { letter-spacing: .12em; margin-bottom: 10px; }
+    .school-message-title { margin-bottom: 12px; }
+    .school-message-copy { line-height: 1.48; }
+    .school-message-signature { margin-top: 12px; }
     .generation-kicker { letter-spacing: .2em; }
     .generation-title { font-size: clamp(1.9rem, 9vw, 3.2rem); }
     .generation-subtitle { letter-spacing: .07em; }
@@ -660,6 +726,12 @@
         <span class="generation-rule" aria-hidden="true"></span>
         <p class="generation-subtitle">UNA PROMOCIÓN, MIL SUEÑOS, UN FUTURO</p>
       </section>
+      <section class="school-message-panel" id="schoolMessagePanel" aria-live="polite">
+        <span class="school-message-kicker">UN MENSAJE DE SU ESCUELA</span>
+        <h2 class="school-message-title">A NUESTROS QUERIDOS ESTUDIANTES</h2>
+        <p class="school-message-copy">Hoy celebramos mucho más que una graduación: celebramos su esfuerzo, su perseverancia y cada sueño que los trajo hasta aquí. Gracias por llenar nuestras aulas de alegría, aprendizajes y esperanza. Lleven siempre con orgullo lo aprendido y nunca dejen de creer en ustedes.</p>
+        <span class="school-message-signature">Con cariño, Centro Escolar Nueva Alianza</span>
+      </section>
       <section class="finale-panel" id="finalePanel" aria-live="polite">
         <h2 class="finale-title">¡FELICIDADES, GRADUADOS!</h2>
         <div class="finale-diploma" aria-label="Diploma simbólico de graduación">
@@ -708,6 +780,7 @@
   const graduateEl = document.getElementById('graduateName');
   const graduateLabelEl = document.getElementById('graduateLabel');
   const generationPanelEl = document.getElementById('generationPanel');
+  const schoolMessagePanelEl = document.getElementById('schoolMessagePanel');
   const finalePanelEl = document.getElementById('finalePanel');
   const hintEl = document.getElementById('hint');
   const graduateNames = [
@@ -2456,11 +2529,11 @@
     // Dos estallidos discretos en los laterales acompañan cada nombre sin cubrirlo.
     graduateSideFireworks();
 
-    // Cada estudiante dispone de 16.5 segundos; el último queda en pantalla.
+    // Cada estudiante dispone de 10.5 segundos; el último queda en pantalla.
     if (index < graduateNames.length - 1) {
       later(function () { showGraduateName(index + 1); }, GRADUATE_SECONDS * 1000);
     } else {
-      // El último graduando permanece 16.5 segundos antes del cierre ceremonial.
+      // El último graduando permanece 10.5 segundos antes del cierre ceremonial.
       later(showGraduationFinale, GRADUATE_SECONDS * 1000);
     }
   }
@@ -2489,8 +2562,18 @@
     later(burst, 2650);
     later(function () {
       generationPanelEl.classList.remove('show');
-      startGraduateSequence();
+      showSchoolMessageScene();
     }, 60000);
+  }
+
+  function showSchoolMessageScene() {
+    schoolMessagePanelEl.classList.add('show');
+    burst();
+    later(burst, 1800);
+    later(function () {
+      schoolMessagePanelEl.classList.remove('show');
+      startGraduateSequence();
+    }, 14000);
   }
 
   function startGraduateSequence() {
@@ -2513,6 +2596,7 @@
     graduateEl.classList.remove('show');
     graduateLabelEl.classList.remove('show');
     generationPanelEl.classList.remove('show');
+    schoolMessagePanelEl.classList.remove('show');
     finalePanelEl.classList.remove('show');
     graduateEl.textContent = '';
     graduateIndex = 0;
