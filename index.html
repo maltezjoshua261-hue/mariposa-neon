@@ -348,6 +348,74 @@
   .hint.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 
+  .generation-panel {
+    position: absolute;
+    inset: 50% 0 auto;
+    z-index: 3;
+    width: 100%;
+    padding: 18px 12px;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-43%) perspective(800px) rotateX(24deg) scale(.78);
+  }
+  .generation-panel.show {
+    opacity: 1;
+    visibility: visible;
+    animation: generationEntrance 1.6s cubic-bezier(.16,1,.3,1) both;
+  }
+  .generation-kicker {
+    display: block;
+    margin-bottom: 12px;
+    color: #fff1c1;
+    font-size: clamp(.78rem, 2.4vw, 1.15rem);
+    font-weight: 800;
+    letter-spacing: .34em;
+    text-shadow: 0 0 12px rgba(255,211,110,.9);
+  }
+  .generation-title {
+    margin: 0;
+    color: #fff4c9;
+    font-size: clamp(2.1rem, 8.2vw, 5.4rem);
+    line-height: 1.04;
+    font-weight: 950;
+    letter-spacing: .045em;
+    text-wrap: balance;
+    background: linear-gradient(180deg, #fff 0%, #fff4c2 22%, #ffd15b 52%, #b9781c 78%, #fff0ae 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 #8a571b) drop-shadow(0 0 8px rgba(255,226,145,.95)) drop-shadow(0 0 24px rgba(255,164,45,.85));
+  }
+  .generation-rule {
+    display: block;
+    width: min(370px, 72vw);
+    height: 3px;
+    margin: 17px auto 13px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, transparent, #fff2b4, #ffd15b, #fff, #ffd15b, transparent);
+    box-shadow: 0 0 12px #ffd15b, 0 0 28px rgba(255,184,66,.75);
+    animation: generationRuleGlow 2s ease-in-out infinite;
+  }
+  .generation-subtitle {
+    margin: 0;
+    color: #fff8e7;
+    font-size: clamp(.9rem, 3vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-shadow: 0 0 9px #fff, 0 0 22px rgba(255,192,90,.9);
+  }
+  @keyframes generationEntrance {
+    0% { opacity: 0; transform: translateY(-30%) perspective(800px) rotateX(42deg) scale(.65); filter: blur(14px); }
+    70% { opacity: 1; filter: blur(0); transform: translateY(-43%) perspective(800px) rotateX(-5deg) scale(1.04); }
+    100% { opacity: 1; transform: translateY(-43%) perspective(800px) rotateX(0) scale(1); filter: blur(0); }
+  }
+  @keyframes generationRuleGlow {
+    0%, 100% { opacity: .72; transform: scaleX(.82); }
+    50% { opacity: 1; transform: scaleX(1.06); }
+  }
+
   .finale-panel {
     position: absolute;
     inset: 50% 0 auto;
@@ -484,6 +552,10 @@
       letter-spacing: .01em;
     }
     .msg-wrap { min-height: clamp(135px, 22vh, 190px); }
+    .generation-panel { padding: 12px 5px; }
+    .generation-kicker { letter-spacing: .2em; }
+    .generation-title { font-size: clamp(1.9rem, 9vw, 3.2rem); }
+    .generation-subtitle { letter-spacing: .07em; }
     .graduate-label {
       top: 2px;
       font-size: clamp(.82rem, 3.8vw, 1.08rem);
@@ -563,6 +635,12 @@
       <h2 class="message" id="message" aria-label="Felicidades, generación 2026"></h2>
       <div class="graduate-label" id="graduateLabel">GRADUADO</div>
       <div class="graduate-name" id="graduateName" aria-live="polite" aria-atomic="true"></div>
+      <section class="generation-panel" id="generationPanel" aria-live="polite">
+        <span class="generation-kicker">CENTRO ESCOLAR NUEVA ALIANZA PRESENTA</span>
+        <h2 class="generation-title">GENERACIÓN 2026</h2>
+        <span class="generation-rule" aria-hidden="true"></span>
+        <p class="generation-subtitle">UNA PROMOCIÓN, MIL SUEÑOS, UN FUTURO</p>
+      </section>
       <section class="finale-panel" id="finalePanel" aria-live="polite">
         <h2 class="finale-title">¡FELICIDADES, GRADUADOS!</h2>
         <div class="finale-diploma" aria-label="Diploma simbólico de graduación">
@@ -606,6 +684,7 @@
   const msgEl = document.getElementById('message');
   const graduateEl = document.getElementById('graduateName');
   const graduateLabelEl = document.getElementById('graduateLabel');
+  const generationPanelEl = document.getElementById('generationPanel');
   const finalePanelEl = document.getElementById('finalePanel');
   const hintEl = document.getElementById('hint');
   const graduateNames = [
@@ -2332,6 +2411,19 @@
     later(burst, 3900);
   }
 
+  function showGenerationScene() {
+    msgEl.classList.add('retire');
+    generationPanelEl.classList.add('show');
+    // Destellos ceremoniales acompañan la presentación de la promoción.
+    burst();
+    later(burst, 1250);
+    later(burst, 2650);
+    later(function () {
+      generationPanelEl.classList.remove('show');
+      startGraduateSequence();
+    }, 5200);
+  }
+
   function startGraduateSequence() {
     graduateSceneStart = performance.now() / 1000;
     lastCapTrail = 0;
@@ -2351,6 +2443,7 @@
     msgEl.classList.remove('show', 'retire');
     graduateEl.classList.remove('show');
     graduateLabelEl.classList.remove('show');
+    generationPanelEl.classList.remove('show');
     finalePanelEl.classList.remove('show');
     graduateEl.textContent = '';
     graduateIndex = 0;
@@ -2381,8 +2474,8 @@
     later(function () { ruleEl.classList.add('on'); }, 80);
     later(function () { msgEl.classList.add('show'); burst(); }, 900);
     later(function () { hintEl.classList.add('show'); }, 2200);
-    // Segunda escena: tras el saludo inicial, comienzan los nombres sin ocultar el escudo.
-    later(startGraduateSequence, 7500);
+    // Escena intermedia: presentación de GENERACIÓN 2026 antes de los nombres.
+    later(showGenerationScene, 7500);
   }
 
   /* ---------- inicio ---------- */
