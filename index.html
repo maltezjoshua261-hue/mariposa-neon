@@ -1388,6 +1388,37 @@
     ctx.restore();
   }
 
+  /* ---------- abecedario luminoso ---------- */
+  function drawAlphabet(t) {
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const colors = ['#72f7ff', '#ff75dc', '#ffe27a', '#a99bff', '#8dffb0', '#ff9b70'];
+    const small = W < 600;
+    const fontSize = small ? 15 : 21;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = "800 " + fontSize + "px 'Poppins', sans-serif";
+
+    for (let i = 0; i < letters.length; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const column = Math.floor(i / 2) % 3;
+      const xBase = side > 0 ? W * (0.07 + column * 0.075) : W * (0.93 - column * 0.075);
+      const yBase = H * (0.12 + ((i * 37) % 76) / 100);
+      const x = xBase + Math.sin(t * 0.55 + i * 1.7) * (small ? 5 : 9);
+      const y = yBase + Math.cos(t * 0.7 + i * 1.35) * (small ? 7 : 12);
+      const pulse = 0.48 + 0.42 * (0.5 + 0.5 * Math.sin(t * 1.8 + i * 1.1));
+
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.shadowColor = colors[i % colors.length];
+      ctx.shadowBlur = small ? 10 : 16;
+      ctx.fillText(letters[i], x, y);
+    }
+    ctx.restore();
+  }
+
   /* ---------- partículas ---------- */
   function spawnSpark(x, y, opts) {
     opts = opts || {};
@@ -1482,6 +1513,7 @@
     drawAmbientDepth(t);
     drawTree(t);
     drawGarland(t);
+    drawAlphabet(t);
     updateSparks(dt, t);
     updateRings(dt);
 
