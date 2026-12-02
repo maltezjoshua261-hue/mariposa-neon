@@ -1441,6 +1441,94 @@
     ctx.restore();
   }
 
+  /* ---------- birretes de graduación ---------- */
+  function drawGraduationCap(x, y, size, color, alpha, rotation, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Birrete visto en perspectiva: tapa romboidal y base acolchada.
+    const top = ctx.createLinearGradient(-size * 0.55, -size * 0.22, size * 0.55, size * 0.28);
+    top.addColorStop(0, '#ffffff');
+    top.addColorStop(0.18, color);
+    top.addColorStop(1, '#17234d');
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.42);
+    ctx.lineTo(size * 0.62, -size * 0.08);
+    ctx.lineTo(0, size * 0.25);
+    ctx.lineTo(-size * 0.62, -size * 0.08);
+    ctx.closePath();
+    ctx.fillStyle = top;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, size * 0.035);
+    ctx.strokeStyle = '#fff4d0';
+    ctx.stroke();
+
+    ctx.shadowBlur = size * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.38, size * 0.04);
+    ctx.lineTo(-size * 0.34, size * 0.34);
+    ctx.quadraticCurveTo(0, size * 0.57, size * 0.34, size * 0.34);
+    ctx.lineTo(size * 0.38, size * 0.04);
+    ctx.quadraticCurveTo(0, size * 0.31, -size * 0.38, size * 0.04);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.stroke();
+
+    // Borla dorada con una pequeña punta luminosa.
+    ctx.shadowColor = '#ffd76a';
+    ctx.strokeStyle = '#ffe18a';
+    ctx.lineWidth = Math.max(1.5, size * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(size * 0.58, -size * 0.06);
+    ctx.quadraticCurveTo(size * 0.78, size * 0.12, size * 0.68, size * 0.42);
+    ctx.stroke();
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath();
+    ctx.arc(size * 0.68, size * 0.43, size * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawGraduationCaps(t) {
+    const small = W < 600;
+    const rect = logoEl.getBoundingClientRect();
+    const logoCenterY = rect.top + rect.height * 0.52;
+    const size = small ? 29 : 43;
+    const intro = Math.max(0, Math.min(1, t / 1.05));
+    const fade = Math.max(0, Math.min(1, (t - 3.35) / 1.15));
+    const ease = 1 - Math.pow(1 - intro, 3);
+    const colors = ['#16d9c5', '#ff4fc8'];
+
+    // Dos birretes entran flotando, se iluminan y luego se desvanecen.
+    if (t < 4.65) {
+      for (let i = 0; i < 2; i++) {
+        const side = i === 0 ? -1 : 1;
+        const x = W * 0.5 + side * (small ? 82 : 132);
+        const y = logoCenterY - (small ? 70 : 94) + Math.sin(t * 1.8 + i * 1.7) * 13
+          + (1 - ease) * (i === 0 ? -34 : 34);
+        const alpha = ease * (1 - fade);
+        drawGraduationCap(x, y, size, colors[i], alpha, Math.sin(t * 1.4 + i) * 0.13, t);
+      }
+    }
+
+    // Al final queda un único birrete, junto al costado derecho del escudo.
+    const finalIn = Math.max(0, Math.min(1, (t - 4.15) / 1.25));
+    const finalEase = 1 - Math.pow(1 - finalIn, 3);
+    const finalX = Math.min(W - size * 0.8, rect.right + size * 0.72);
+    const finalY = logoCenterY + rect.height * 0.20 + (1 - finalEase) * 24
+      + Math.sin(t * 1.7) * 3;
+    drawGraduationCap(finalX, finalY, size * 0.92, '#f5c85e',
+      finalEase, Math.sin(t * 1.1) * 0.035, t);
+  }
+
   /* ---------- partículas ---------- */
   function spawnSpark(x, y, opts) {
     opts = opts || {};
@@ -1536,6 +1624,7 @@
     drawTree(t);
     drawGarland(t);
     drawAlphabet(t);
+    drawGraduationCaps(t);
     updateSparks(dt, t);
     updateRings(dt);
 
