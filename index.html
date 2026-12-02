@@ -210,6 +210,34 @@
     pointer-events: none;
   }
 
+  .graduate-label {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    color: #fff4c7;
+    font-size: clamp(.95rem, 2.1vw, 1.45rem);
+    font-weight: 800;
+    letter-spacing: .42em;
+    padding-left: .42em;
+    text-shadow: 0 0 5px #fff, 0 0 13px #ffd76b, 0 0 28px rgba(255, 170, 40, .85);
+    transition: opacity .8s ease;
+  }
+
+  .graduate-label.show {
+    opacity: 1;
+    visibility: visible;
+    animation: labelGlow 2.8s ease-in-out infinite;
+  }
+
+  @keyframes labelGlow {
+    0%, 100% { filter: brightness(1); transform: translateY(0); }
+    50% { filter: brightness(1.45); transform: translateY(-3px); }
+  }
+
   .graduate-name {
     width: 100%;
     padding: 0 12px;
@@ -345,6 +373,12 @@
       letter-spacing: .01em;
     }
     .msg-wrap { min-height: clamp(135px, 22vh, 190px); }
+    .graduate-label {
+      top: 2px;
+      font-size: clamp(.82rem, 3.8vw, 1.08rem);
+      letter-spacing: .32em;
+      padding-left: .32em;
+    }
     .graduate-name {
       padding: 0 5px;
       font-size: clamp(1.45rem, 7vw, 2.45rem);
@@ -416,6 +450,7 @@
 
     <div class="msg-wrap">
       <h2 class="message" id="message" aria-label="Felicidades, generación 2026"></h2>
+      <div class="graduate-label" id="graduateLabel">GRADUADO</div>
       <div class="graduate-name" id="graduateName" aria-live="polite" aria-atomic="true"></div>
     </div>
   </main>
@@ -448,6 +483,7 @@
   const ruleEl = document.getElementById('rule');
   const msgEl = document.getElementById('message');
   const graduateEl = document.getElementById('graduateName');
+  const graduateLabelEl = document.getElementById('graduateLabel');
   const hintEl = document.getElementById('hint');
   const graduateNames = [
   "AZLYNG ELENA CASTRO ARAUZ",
@@ -508,6 +544,9 @@
 ];
   const GRADUATE_SECONDS = 16.5;
   let graduateIndex = 0;
+  let graduateSceneStart = 0;
+  let lastCapTrail = 0;
+  let lastCapBurst = -1;
 
   let W = 0, H = 0, DPR = 1, SCALE = 1;
   let stars = [];
@@ -1882,6 +1921,68 @@
       finalEase, Math.sin(t * 1.1) * 0.035, t);
   }
 
+  /* ---------- birrete volador de la segunda escena ---------- */
+  function drawGraduateFlyover(t) {
+    if (!graduateSceneStart) return;
+    const elapsed = t - graduateSceneStart;
+    if (elapsed < 0) return;
+
+    // Un pase luminoso cada 5.4 segundos mientras se presentan los nombres.
+    const cycle = 5.4;
+    const phase = elapsed % cycle;
+    const flightDuration = 3.15;
+    if (phase > flightDuration) return;
+
+    const small = W < 600;
+    const progress = phase / flightDuration;
+    const x = -55 + (W + 110) * progress;
+    const y = H * (small ? 0.20 : 0.22) + Math.sin(progress * Math.PI * 3) * (small ? 13 : 20);
+    const size = small ? 27 : 39;
+    const rotation = Math.sin(t * 5.2) * 0.12 + 0.08;
+
+    // Estela de pequeñas luces que cae detrás del birrete.
+    if (t - lastCapTrail > 0.075) {
+      lastCapTrail = t;
+      for (let i = 0; i < 2; i++) {
+        spawnSpark(
+          x - size * 0.45,
+          y + size * 0.12 + i * 3,
+          {
+            vx: -22 - Math.random() * 34,
+            vy: 20 + Math.random() * 42,
+            g: 28,
+            life: 0.75 + Math.random() * 0.55,
+            size: 7 + Math.random() * 7,
+            color: ['gold', 'pink', 'cyan'][Math.floor(Math.random() * 3)]
+          }
+        );
+      }
+    }
+
+    // Destellos que estallan en el aire a medida que pasa.
+    const burstStep = Math.floor(phase / 0.72);
+    if (burstStep !== lastCapBurst) {
+      lastCapBurst = burstStep;
+      const bx = x - size * 0.35;
+      const by = y + size * 0.35;
+      rings.push({ x: bx, y: by, r: 4 * SCALE, life: 0.72 });
+      for (let i = 0; i < 13; i++) {
+        const angle = Math.PI * 2 * i / 13 + Math.random() * 0.18;
+        const speed = 55 + Math.random() * 95;
+        spawnSpark(bx, by, {
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          g: 18,
+          life: 0.65 + Math.random() * 0.55,
+          size: 6 + Math.random() * 9,
+          color: ['gold', 'pink', 'cyan', 'white'][i % 4]
+        });
+      }
+    }
+
+    drawGraduationCap(x, y, size, '#f5c85e', 1, rotation, t);
+  }
+
   /* ---------- partículas ---------- */
   function spawnSpark(x, y, opts) {
     opts = opts || {};
@@ -1979,6 +2080,7 @@
     drawGarland(t);
     drawAlphabet(t);
     drawGraduationCaps(t);
+    drawGraduateFlyover(t);
     updateSparks(dt, t);
     updateRings(dt);
 
@@ -2056,6 +2158,7 @@
   function showGraduateName(index) {
     graduateIndex = index;
     graduateEl.classList.remove('show');
+    graduateLabelEl.classList.add('show');
     graduateEl.textContent = graduateNames[index];
     void graduateEl.offsetWidth;
     graduateEl.classList.add('show');
@@ -2067,6 +2170,9 @@
   }
 
   function startGraduateSequence() {
+    graduateSceneStart = performance.now() / 1000;
+    lastCapTrail = 0;
+    lastCapBurst = -1;
     msgEl.classList.add('retire');
     later(function () {
       showGraduateName(0);
@@ -2081,8 +2187,12 @@
     hintEl.classList.remove('show');
     msgEl.classList.remove('show', 'retire');
     graduateEl.classList.remove('show');
+    graduateLabelEl.classList.remove('show');
     graduateEl.textContent = '';
     graduateIndex = 0;
+    graduateSceneStart = 0;
+    lastCapTrail = 0;
+    lastCapBurst = -1;
 
     // reiniciar la animación del logo
     logoEl.style.animation = 'none';
@@ -2096,6 +2206,7 @@
       ruleEl.classList.add('on');
       msgEl.classList.add('show', 'retire');
       graduateEl.textContent = graduateNames[0];
+      graduateLabelEl.classList.add('show');
       graduateEl.classList.add('show');
       hintEl.classList.add('show');
       return;
