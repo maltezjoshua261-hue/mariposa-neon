@@ -2379,6 +2379,30 @@
     }
   }
 
+  /* ---------- pequeños fuegos artificiales a los lados de cada graduando ---------- */
+  function graduateSideFireworks() {
+    const y = H * 0.51;
+    const spread = Math.min(W * 0.19, 190 * SCALE);
+    const centers = [W * 0.5 - spread * 1.65, W * 0.5 + spread * 1.65];
+
+    centers.forEach(function (cx, side) {
+      const cy = y + (side === 0 ? -12 : 12) * SCALE;
+      rings.push({ x: cx, y: cy, r: 8 * SCALE, life: 0.58 });
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i / 24) + Math.random() * 0.12;
+        const speed = 42 + Math.random() * 88;
+        spawnSpark(cx, cy, {
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          g: 16,
+          life: 0.55 + Math.random() * 0.42,
+          size: (3.5 + Math.random() * 4.5) * SCALE,
+          color: i % 3 === 0 ? 'gold' : (i % 3 === 1 ? 'pink' : 'cyan')
+        });
+      }
+    });
+  }
+
   function showGraduateName(index) {
     graduateIndex = index;
     graduateEl.classList.remove('show');
@@ -2386,6 +2410,8 @@
     graduateEl.textContent = graduateNames[index];
     void graduateEl.offsetWidth;
     graduateEl.classList.add('show');
+    // Dos estallidos discretos en los laterales acompañan cada nombre sin cubrirlo.
+    graduateSideFireworks();
 
     // Cada estudiante dispone de 16.5 segundos; el último queda en pantalla.
     if (index < graduateNames.length - 1) {
