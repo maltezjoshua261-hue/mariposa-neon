@@ -670,6 +670,8 @@
   let graduateSceneStart = 0;
   let lastCapTrail = 0;
   let lastCapBurst = -1;
+  let finaleStart = 0;
+  let lastFinaleStar = 0;
 
   let W = 0, H = 0, DPR = 1, SCALE = 1;
   let stars = [];
@@ -2106,6 +2108,25 @@
     drawGraduationCap(x, y, size, '#f5c85e', 1, rotation, t);
   }
 
+  /* ---------- lluvia luminosa del cierre ---------- */
+  function drawFinaleStarfall(t) {
+    if (!finaleStart) return;
+    const elapsed = t - finaleStart;
+    if (elapsed > 8.5) return;
+    if (t - lastFinaleStar < 0.085) return;
+    lastFinaleStar = t;
+    for (let i = 0; i < 3; i++) {
+      spawnSpark(Math.random() * W, -8 - Math.random() * 45, {
+        vx: (Math.random() - 0.5) * 24,
+        vy: 28 + Math.random() * 58,
+        g: 9,
+        life: 1.5 + Math.random() * 1.2,
+        size: 7 + Math.random() * 9,
+        color: ['gold', 'white', 'pink'][Math.floor(Math.random() * 3)]
+      });
+    }
+  }
+
   /* ---------- partículas ---------- */
   function spawnSpark(x, y, opts) {
     opts = opts || {};
@@ -2204,6 +2225,7 @@
     drawAlphabet(t);
     drawGraduationCaps(t);
     drawGraduateFlyover(t);
+    drawFinaleStarfall(t);
     updateSparks(dt, t);
     updateRings(dt);
 
@@ -2299,8 +2321,10 @@
     graduateEl.classList.remove('show');
     graduateLabelEl.classList.remove('show');
     finalePanelEl.classList.add('show');
-    // Cierra el vuelo del birrete y lanza una secuencia de fuegos artificiales.
+    // Cierra el vuelo del birrete y lanza fuegos artificiales y lluvia de estrellas.
     graduateSceneStart = 0;
+    finaleStart = performance.now() / 1000;
+    lastFinaleStar = 0;
     burst();
     later(burst, 850);
     later(burst, 1750);
@@ -2333,6 +2357,8 @@
     graduateSceneStart = 0;
     lastCapTrail = 0;
     lastCapBurst = -1;
+    finaleStart = 0;
+    lastFinaleStar = 0;
 
     // reiniciar la animación del logo
     logoEl.style.animation = 'none';
