@@ -2187,7 +2187,26 @@
     drawGraduationCap(x, y, size, '#f5c85e', 1, rotation, t);
   }
 
-  /* ---------- lluvia luminosa del cierre ---------- */
+  /* ---------- lluvia luminosa durante los nombres y el cierre ---------- */
+  let lastGraduateStar = 0;
+  function drawGraduateStarfall(t) {
+    if (!graduateSceneStart) return;
+    if (t - lastGraduateStar < 0.14) return;
+    lastGraduateStar = t;
+    // Estrellas delicadas desde la parte alta, repartidas por el fondo y laterales.
+    for (let i = 0; i < 2; i++) {
+      const x = Math.random() * W;
+      spawnSpark(x, -10 - Math.random() * 35, {
+        vx: (Math.random() - 0.5) * 17,
+        vy: 22 + Math.random() * 38,
+        g: 5,
+        life: 2.1 + Math.random() * 1.1,
+        size: (3.2 + Math.random() * 3.8) * SCALE,
+        color: ['gold', 'white'][Math.floor(Math.random() * 2)]
+      });
+    }
+  }
+
   function drawFinaleStarfall(t) {
     if (!finaleStart) return;
     const elapsed = t - finaleStart;
@@ -2304,6 +2323,7 @@
     drawAlphabet(t);
     drawGraduationCaps(t);
     drawGraduateFlyover(t);
+    drawGraduateStarfall(t);
     drawFinaleStarfall(t);
     updateSparks(dt, t);
     updateRings(dt);
@@ -2474,6 +2494,7 @@
     graduateEl.textContent = '';
     graduateIndex = 0;
     graduateSceneStart = 0;
+    lastGraduateStar = 0;
     lastCapTrail = 0;
     lastCapBurst = -1;
     finaleStart = 0;
