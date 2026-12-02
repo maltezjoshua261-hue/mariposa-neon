@@ -521,6 +521,25 @@
     text-transform: uppercase;
     text-shadow: 0 0 12px rgba(255,190,80,.9);
   }
+  .finale-applause {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(18px, 5vw, 42px);
+    margin: 0 auto 13px;
+    font-size: clamp(1.8rem, 5vw, 2.7rem);
+    filter: drop-shadow(0 0 10px rgba(255,215,110,.9));
+  }
+  .finale-applause span {
+    display: inline-block;
+    animation: applausePulse .85s ease-in-out infinite alternate;
+  }
+  .finale-applause span:nth-child(2) { animation-delay: .28s; }
+  .finale-applause span:nth-child(3) { animation-delay: .56s; }
+  @keyframes applausePulse {
+    from { transform: translateY(3px) scale(.92) rotate(-5deg); opacity: .78; }
+    to { transform: translateY(-5px) scale(1.12) rotate(5deg); opacity: 1; }
+  }
   @keyframes finaleReveal {
     0% { opacity: 0; transform: translateY(-30%) scale(.78); filter: blur(16px); }
     70% { opacity: 1; filter: blur(0); }
@@ -650,6 +669,10 @@
           <span class="diploma-seal" aria-hidden="true">✦</span>
         </div>
         <p class="finale-message">El futuro les pertenece.<br>¡Que nunca dejen de soñar!</p>
+        <p class="finale-message">Gracias por llenar esta escuela de alegría, esfuerzo y esperanza. ¡Siempre serán parte de nuestra historia!</p>
+        <div class="finale-applause" aria-label="Aplausos de celebración" role="img">
+          <span aria-hidden="true">👏</span><span aria-hidden="true">👏</span><span aria-hidden="true">👏</span>
+        </div>
         <p class="finale-school">Promoción 2026 · Centro Escolar Nueva Alianza</p>
       </section>
     </div>
