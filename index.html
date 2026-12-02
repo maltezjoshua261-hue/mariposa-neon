@@ -1441,6 +1441,229 @@
     ctx.restore();
   }
 
+  /* ---------- joven graduando con diploma ---------- */
+  function drawGraduateBoy(t) {
+    const small = W < 600;
+    const scale = small ? 0.66 : 1;
+    const h = (small ? 142 : 190) * scale;
+    const x = W - (small ? 43 : 72);
+    const baseY = small ? H * 0.70 : H * 0.82;
+    const bob = Math.sin(t * 2.1) * (small ? 2.2 : 3.5);
+    const wave = Math.sin(t * 2.7) * 0.10;
+    const fadeIn = Math.max(0, Math.min(1, (t - 0.8) / 1.3));
+    const glow = 0.72 + 0.28 * Math.sin(t * 2.8);
+
+    ctx.save();
+    ctx.translate(x, baseY + bob);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = fadeIn;
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Sombra suave bajo los zapatos.
+    ctx.save();
+    ctx.globalAlpha = fadeIn * 0.32;
+    const shadow = ctx.createRadialGradient(0, 0, 2, 0, 0, 45);
+    shadow.addColorStop(0, 'rgba(80,235,220,.45)');
+    shadow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shadow;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 43, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Piernas y zapatos.
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#18244c';
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(-9, -42);
+    ctx.lineTo(-12, -9);
+    ctx.moveTo(9, -42);
+    ctx.lineTo(14, -9);
+    ctx.stroke();
+    ctx.strokeStyle = '#11172e';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(-12, -9);
+    ctx.quadraticCurveTo(-23, -5, -25, -1);
+    ctx.moveTo(14, -9);
+    ctx.quadraticCurveTo(23, -5, 27, -1);
+    ctx.stroke();
+
+    // Túnica de graduación azul noche con ribetes turquesa.
+    const robe = ctx.createLinearGradient(-25, -105, 26, -28);
+    robe.addColorStop(0, '#182b67');
+    robe.addColorStop(0.5, '#263f91');
+    robe.addColorStop(1, '#111b49');
+    ctx.save();
+    ctx.shadowColor = 'rgba(65,230,235,.75)';
+    ctx.shadowBlur = 17 * glow;
+    ctx.beginPath();
+    ctx.moveTo(-12, -108);
+    ctx.lineTo(-24, -96);
+    ctx.lineTo(-31, -43);
+    ctx.quadraticCurveTo(0, -31, 31, -43);
+    ctx.lineTo(24, -96);
+    ctx.lineTo(12, -108);
+    ctx.closePath();
+    ctx.fillStyle = robe;
+    ctx.fill();
+    ctx.strokeStyle = '#62f4e8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Camisa y corbata.
+    ctx.fillStyle = '#fff4dc';
+    ctx.beginPath();
+    ctx.moveTo(-8, -106);
+    ctx.lineTo(8, -106);
+    ctx.lineTo(5, -82);
+    ctx.lineTo(0, -75);
+    ctx.lineTo(-5, -82);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffcf68';
+    ctx.beginPath();
+    ctx.moveTo(0, -100);
+    ctx.lineTo(4, -91);
+    ctx.lineTo(0, -78);
+    ctx.lineTo(-4, -91);
+    ctx.closePath();
+    ctx.fill();
+
+    // Brazo izquierdo relajado.
+    ctx.strokeStyle = '#d99b75';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-20, -94);
+    ctx.quadraticCurveTo(-32, -72, -25, -59);
+    ctx.stroke();
+
+    // Brazo derecho levantado, sosteniendo el diploma.
+    ctx.save();
+    ctx.translate(18, -96);
+    ctx.rotate(-0.22 + wave);
+    ctx.strokeStyle = '#d99b75';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(15, -13, 22, -31);
+    ctx.stroke();
+
+    // Diploma enrollado con cinta roja/dorada.
+    ctx.save();
+    ctx.translate(24, -36);
+    ctx.rotate(-0.30);
+    ctx.shadowColor = '#ffe18a';
+    ctx.shadowBlur = 13;
+    const paper = ctx.createLinearGradient(-5, -15, 8, 15);
+    paper.addColorStop(0, '#fffdf0');
+    paper.addColorStop(0.55, '#f5dfaa');
+    paper.addColorStop(1, '#fff8dc');
+    ctx.fillStyle = paper;
+    ctx.strokeStyle = '#fff3c4';
+    ctx.lineWidth = 1.5;
+    if (ctx.roundRect) ctx.roundRect(-6, -17, 13, 34, 5);
+    else ctx.fillRect(-6, -17, 13, 34);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ef5d85';
+    ctx.fillRect(-7, -3, 15, 5);
+    ctx.fillStyle = '#ffd66e';
+    ctx.beginPath();
+    ctx.arc(0, -0.5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // Cuello y rostro juvenil.
+    ctx.fillStyle = '#d99b75';
+    ctx.fillRect(-5, -119, 10, 14);
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,205,155,.55)';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.ellipse(0, -135, 16, 20, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8b18c';
+    ctx.fill();
+    ctx.restore();
+
+    // Cabello oscuro visible bajo el birrete.
+    ctx.fillStyle = '#20213c';
+    ctx.beginPath();
+    ctx.arc(0, -145, 16, Math.PI, Math.PI * 2);
+    ctx.quadraticCurveTo(18, -146, 15, -132);
+    ctx.lineTo(10, -138);
+    ctx.lineTo(5, -133);
+    ctx.lineTo(-1, -139);
+    ctx.lineTo(-8, -133);
+    ctx.lineTo(-15, -135);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ojos y sonrisa.
+    ctx.fillStyle = '#27304d';
+    ctx.beginPath();
+    ctx.arc(-6, -136, 1.5, 0, Math.PI * 2);
+    ctx.arc(6, -136, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#9d4f56';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, -130, 5, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+
+    // Birrete del joven.
+    ctx.save();
+    ctx.translate(0, -154);
+    ctx.rotate(Math.sin(t * 1.5) * 0.035);
+    ctx.shadowColor = '#ffcf68';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#17234f';
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.lineTo(23, 1);
+    ctx.lineTo(0, 11);
+    ctx.lineTo(-23, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffe08a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ffcf68';
+    ctx.fillRect(-11, 8, 22, 4);
+    ctx.strokeStyle = '#ffcf68';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(20, 1);
+    ctx.quadraticCurveTo(28, 12, 24, 20);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(24, 21, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Destellos de celebración alrededor del diploma.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = t * 1.6 + i * Math.PI * 2 / 3;
+      const sx = 30 + Math.cos(a) * 13;
+      const sy = -139 + Math.sin(a) * 15;
+      ctx.globalAlpha = fadeIn * (0.45 + 0.45 * Math.sin(t * 4 + i));
+      ctx.fillStyle = i % 2 ? '#72f7ff' : '#ffe18a';
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   /* ---------- birretes de graduación ---------- */
   function drawGraduationCap(x, y, size, color, alpha, rotation, t) {
     ctx.save();
@@ -1622,6 +1845,7 @@
     drawBackground(t, dt);
     drawAmbientDepth(t);
     drawTree(t);
+    drawGraduateBoy(t);
     drawGarland(t);
     drawAlphabet(t);
     drawGraduationCaps(t);
