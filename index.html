@@ -109,6 +109,29 @@
     transform-origin: center;
   }
 
+  .gov-logo {
+    position: fixed;
+    top: clamp(12px, 2.2vh, 24px);
+    right: clamp(12px, 2.2vw, 28px);
+    z-index: 6;
+    display: block;
+    width: clamp(118px, 18vw, 249px);
+    height: auto;
+    border-radius: 5px;
+    filter:
+      drop-shadow(0 0 3px rgba(255,255,255,.95))
+      drop-shadow(0 0 8px rgba(0,190,255,.95))
+      drop-shadow(0 0 13px rgba(255,45,190,.8))
+      drop-shadow(0 0 20px rgba(255,190,35,.65))
+      drop-shadow(0 0 27px rgba(55,235,125,.5));
+    animation: govLogoGlow 3.8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes govLogoGlow {
+    from { filter: drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 7px rgba(0,190,255,.8)) drop-shadow(0 0 12px rgba(255,45,190,.65)) drop-shadow(0 0 18px rgba(255,190,35,.55)) drop-shadow(0 0 23px rgba(55,235,125,.4)); }
+    to { filter: drop-shadow(0 0 5px rgba(255,255,255,1)) drop-shadow(0 0 11px rgba(0,190,255,1)) drop-shadow(0 0 18px rgba(255,45,190,.9)) drop-shadow(0 0 25px rgba(255,190,35,.8)) drop-shadow(0 0 32px rgba(55,235,125,.65)); }
+  }
+
   @keyframes logoIn {
     0%   { opacity: 0; transform: scale(.55) rotate(-8deg); }
     60%  { opacity: 1; }
@@ -707,6 +730,7 @@
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
   
+  <img class="gov-logo" src="data:image/webp;base64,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" alt="Gobierno de Reconciliación y Unidad Nacional · Viva Sandino 47/19" />
   <main class="overlay">
     <header class="brand-wrap" id="brandWrap">
       <div class="brand-lockup">
