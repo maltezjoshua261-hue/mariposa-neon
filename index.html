@@ -503,13 +503,13 @@
   .finale-panel {
     position: fixed;
     left: 50%;
-    top: 50%;
+    top: auto;
     right: auto;
-    bottom: auto;
-    transform: translate(-50%, -50%) scale(.92);
+    bottom: clamp(10px, 2.5vh, 26px);
+    transform: translateX(-50%) scale(.92);
     z-index: 7;
     width: min(1000px, calc(100vw - 28px));
-    max-height: calc(100vh - 32px);
+    max-height: 58vh;
     overflow-y: auto;
     padding: 18px 14px;
     text-align: center;
@@ -630,9 +630,9 @@
     to { transform: translateY(-5px) scale(1.12) rotate(5deg); opacity: 1; }
   }
   @keyframes finaleReveal {
-    0% { opacity: 0; transform: translate(-50%, -46%) scale(.78); filter: blur(16px); }
+    0% { opacity: 0; transform: translateX(-50%) translateY(22px) scale(.78); filter: blur(16px); }
     70% { opacity: 1; filter: blur(0); }
-    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); filter: blur(0); }
   }
 
   /* Ajustes específicos para teléfonos */
@@ -2570,8 +2570,8 @@
   function showGraduationFinale() {
     graduateEl.classList.remove('show');
     graduateLabelEl.classList.remove('show');
-    // Retira el escudo principal para dar espacio al cierre y centra el mensaje en pantalla.
-    brandWrap.classList.add('out');
+    // Conserva visible el escudo principal durante todo el cierre.
+    brandWrap.classList.remove('out');
     finalePanelEl.classList.add('show');
     // Cierra el vuelo del birrete y lanza fuegos artificiales y lluvia de estrellas.
     graduateSceneStart = 0;
