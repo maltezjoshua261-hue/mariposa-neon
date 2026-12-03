@@ -505,13 +505,13 @@
     left: 50%;
     top: auto;
     right: auto;
-    bottom: clamp(10px, 2.5vh, 26px);
+    bottom: clamp(6px, 1.5vh, 16px);
     transform: translateX(-50%) scale(.92);
     z-index: 7;
-    width: min(1000px, calc(100vw - 28px));
-    max-height: 58vh;
+    width: min(1000px, calc(100vw - 24px));
+    max-height: 78vh;
     overflow-y: auto;
-    padding: 18px 14px;
+    padding: 12px 12px;
     text-align: center;
     opacity: 0;
     visibility: hidden;
@@ -525,7 +525,7 @@
   .finale-title {
     margin: 0 0 16px;
     color: #fff5cf;
-    font-size: clamp(1.9rem, 6.8vw, 4.5rem);
+    font-size: clamp(1.55rem, 5.2vw, 3.4rem);
     line-height: 1.08;
     font-weight: 900;
     letter-spacing: .035em;
@@ -596,17 +596,22 @@
   .finale-message {
     margin: 0 auto 13px;
     color: #fff;
-    font-size: clamp(1.25rem, 4.2vw, 2.45rem);
+    font-size: clamp(1rem, 3.2vw, 1.75rem);
     font-weight: 750;
-    line-height: 1.25;
+    line-height: 1.32;
+    max-width: 880px;
+    padding: 0 8px;
+    text-wrap: balance;
     text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 28px rgba(255,205,100,.9);
   }
   .finale-school {
     margin: 0;
     color: #ffe8a6;
-    font-size: clamp(.78rem, 2.2vw, 1.2rem);
+    font-size: clamp(.68rem, 1.8vw, 1rem);
     font-weight: 700;
-    letter-spacing: .16em;
+    letter-spacing: .1em;
+    line-height: 1.35;
+    padding: 0 8px;
     text-transform: uppercase;
     text-shadow: 0 0 12px rgba(255,190,80,.9);
   }
@@ -701,6 +706,46 @@
     .message { font-size: clamp(17px, 4vh, 23px); }
     .msg-wrap { min-height: 100px; }
     .graduate-name { font-size: clamp(1.2rem, 4.5vh, 1.8rem); }
+  }
+
+  @media (max-width: 600px) {
+    .finale-panel {
+      width: calc(100vw - 16px);
+      max-height: 82vh;
+      padding: 9px 7px;
+      bottom: 6px;
+    }
+    .finale-title {
+      font-size: clamp(1.35rem, 5.5vw, 2rem);
+      line-height: 1.12;
+      margin-bottom: 9px;
+    }
+    .finale-diploma {
+      width: min(250px, 68vw);
+      margin-bottom: 10px;
+      padding: 9px 10px 11px;
+    }
+    .finale-message {
+      font-size: clamp(.92rem, 3.8vw, 1.2rem);
+      line-height: 1.28;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .finale-school {
+      font-size: clamp(.62rem, 2.5vw, .82rem);
+      line-height: 1.3;
+      letter-spacing: .06em;
+    }
+    .finale-applause { margin-bottom: 8px; }
+  }
+
+  @media (max-height: 620px) {
+    .finale-panel { max-height: 88vh; padding-top: 7px; padding-bottom: 7px; }
+    .finale-title { font-size: clamp(1.25rem, 4.5vh, 2.3rem); margin-bottom: 7px; }
+    .finale-diploma { width: min(220px, 45vw); margin-bottom: 7px; padding: 7px 9px; }
+    .finale-message { font-size: clamp(.88rem, 2.8vh, 1.25rem); line-height: 1.2; margin-bottom: 6px; }
+    .finale-applause { font-size: 1.6rem; margin-bottom: 6px; }
+    .finale-school { font-size: .68rem; }
   }
 
   @media (max-width: 420px) {
