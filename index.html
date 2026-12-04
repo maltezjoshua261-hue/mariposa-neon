@@ -775,9 +775,73 @@
     }
     body::before { animation: none; }
   }
+
+  /* Video de introducción: se reproduce antes de la presentación */
+  .intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: #000;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .45s ease, visibility .45s ease;
+  }
+  .intro-screen.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #introPlayer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #introPlayer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .intro-screen.waiting #introPlayer { display: none; }
+  .intro-start {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    max-width: calc(100vw - 28px);
+    padding: 14px 24px;
+    border: 1px solid rgba(255,225,145,.95);
+    border-radius: 999px;
+    color: #fff8df;
+    background: linear-gradient(110deg, rgba(0,130,190,.94), rgba(150,25,125,.94));
+    box-shadow: 0 0 16px rgba(0,220,255,.6), 0 0 28px rgba(255,60,210,.45);
+    font: 800 14px 'Poppins', sans-serif;
+    letter-spacing: .08em;
+    cursor: pointer;
+  }
+  .intro-start:disabled { opacity: .55; cursor: wait; }
+  .intro-screen.playing .intro-start { display: none; }
+  .intro-screen.waiting::after {
+    content: 'PREPARANDO LA CELEBRACIÓN…';
+    color: #ffe6a5;
+    font: 800 clamp(14px, 3vw, 22px) 'Poppins', sans-serif;
+    letter-spacing: .16em;
+    text-align: center;
+    text-shadow: 0 0 14px #ffbd55;
+  }
+
 </style>
 </head>
 <body>
+
+  <section class="intro-screen" id="introScreen" aria-label="Video de introducción de la promoción">
+    <div id="introPlayer"></div>
+    <button class="intro-start" id="introStart" type="button" disabled>PREPARANDO VIDEO…</button>
+  </section>
+
   <canvas id="scene" aria-hidden="true"></canvas>
   
   <img class="gov-logo" src="data:image/webp;base64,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" alt="Gobierno de Reconciliación y Unidad Nacional · Viva Sandino 47/19" />
@@ -825,6 +889,47 @@
   </main>
 
   <div class="hint" id="hint">Undécimo grado · Promoción 2026 · Centro Escolar Nueva Alianza</div>
+
+
+<script>
+  let introPlayer;
+  let introFinished = false;
+  window.onYouTubeIframeAPIReady = function () {
+    introPlayer = new YT.Player('introPlayer', {
+      videoId: '3kobqncbNJE',
+      playerVars: { autoplay: 0, controls: 1, rel: 0, playsinline: 1, modestbranding: 1, fs: 1, iv_load_policy: 3 },
+      events: {
+        onReady: function () {
+          const startButton = document.getElementById('introStart');
+          startButton.disabled = false;
+          startButton.textContent = 'REPRODUCIR VIDEO DE INTRODUCCIÓN';
+        },
+        onStateChange: function (event) {
+          const screen = document.getElementById('introScreen');
+          if (event.data === YT.PlayerState.PLAYING) screen.classList.add('playing');
+          if (event.data === YT.PlayerState.ENDED && !introFinished) {
+            introFinished = true;
+            screen.classList.remove('playing');
+            screen.classList.add('waiting');
+            // Pausa de tres segundos después de terminar el video.
+            setTimeout(function () {
+              screen.classList.add('is-hidden');
+              if (typeof window.startMariposaSequence === 'function') {
+                window.startMariposaSequence();
+              }
+            }, 3000);
+          }
+        }
+      }
+    });
+  };
+  document.getElementById('introStart').addEventListener('click', function () {
+    if (introPlayer && introPlayer.playVideo) introPlayer.playVideo();
+  });
+  const youtubeApi = document.createElement('script');
+  youtubeApi.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(youtubeApi);
+</script>
 
 <script>
 (() => {
@@ -2710,8 +2815,10 @@
 
   /* ---------- inicio ---------- */
   let lastRestart = 0;
+  let introPending = true;
 
   function handleTap(event) {
+    if (introPending) return;
     const now = Date.now();
     if (now - lastRestart < 700) return;
     lastRestart = now;
@@ -2753,7 +2860,11 @@
   resize();
   if (reducedMotion()) frame(performance.now());
   else startAnimation();
-  restart();
+  // La secuencia principal espera a que termine el video de introducción.
+  window.startMariposaSequence = function () {
+    introPending = false;
+    restart();
+  };
 })();
 </script>
 </body>
